@@ -1,41 +1,34 @@
-import { 
-  Text, 
-  Select, 
-  SelectBackdrop, 
-  SelectContent, 
+import {
+  Text,
+  Select,
+  SelectBackdrop,
+  SelectContent,
   SelectDragIndicator,
-  SelectDragIndicatorWrapper, 
-  SelectInput, 
-  SelectItem, 
+  SelectDragIndicatorWrapper,
+  SelectInput,
+  SelectItem,
   SelectPortal,
-  SelectTrigger, 
-  FormControlLabel 
+  SelectTrigger,
+  FormControlLabel,
 } from "@gluestack-ui/themed";
 import React, { useState } from "react";
 
-const Pilihan = ({ 
-  label, 
-  datas, 
-  width, 
-  height, 
-  fontSize, 
+const Pilihan = ({
+  label,
+  datas,
+  width,
+  height,
+  fontSize,
   selectedValue,
-  onValueChange 
+  onValueChange,
 }) => {
-
   if (label === "Status") {
     return (
       <>
         <FormControlLabel marginTop={"$10"}>
-          <Text fontSize={fontSize ? fontSize : "$lg"}>
-            {label} :
-          </Text>
+          <Text fontSize={fontSize ? fontSize : "$lg"}>{label} :</Text>
         </FormControlLabel>
-
-        <Select
-          onValueChange={onValueChange}
-          selectedValue={selectedValue}
-        >
+        <Select onValueChange={onValueChange} selectedValue={selectedValue}>
           <SelectTrigger>
             <SelectInput
               fontSize={fontSize ? fontSize : "$lg"}
@@ -45,7 +38,6 @@ const Pilihan = ({
               color="$black"
             />
           </SelectTrigger>
-
           <SelectPortal>
             <SelectBackdrop />
             <SelectContent>
@@ -55,30 +47,20 @@ const Pilihan = ({
               >
                 <SelectDragIndicator />
               </SelectDragIndicatorWrapper>
-
-              {datas && datas.map((data, index) => (
-                <SelectItem key={index} label={data} value={data} />
-              ))}
+              <SelectItem label="Progress" value="progress" />
+              <SelectItem label="Done" value="done" />
             </SelectContent>
           </SelectPortal>
         </Select>
       </>
     );
-  } 
-
-  else if (label === "Category") {
+  } else if (label === "Category") {
     return (
       <>
         <FormControlLabel marginTop={"$10"}>
-          <Text fontSize={fontSize ? fontSize : "$lg"}>
-            {label} :
-          </Text>
+          <Text fontSize={fontSize ? fontSize : "$lg"}>{label} :</Text>
         </FormControlLabel>
-
-        <Select
-          onValueChange={onValueChange}
-          selectedValue={selectedValue}
-        >
+        <Select onValueChange={onValueChange} selectedValue={selectedValue}>
           <SelectTrigger>
             <SelectInput
               fontSize={fontSize ? fontSize : "$lg"}
@@ -88,7 +70,6 @@ const Pilihan = ({
               color="$black"
             />
           </SelectTrigger>
-
           <SelectPortal>
             <SelectBackdrop />
             <SelectContent>
@@ -98,8 +79,7 @@ const Pilihan = ({
               >
                 <SelectDragIndicator />
               </SelectDragIndicatorWrapper>
-
-              {datas && datas.map((data, index) => (
+              {datas.map((data, index) => (
                 <SelectItem key={index} label={data} value={data} />
               ))}
             </SelectContent>

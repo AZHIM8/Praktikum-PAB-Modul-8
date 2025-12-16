@@ -1,19 +1,75 @@
-import React from "react";
-import { Box, Text, Image, VStack, ScrollView } from "@gluestack-ui/themed";
+import React, { useState, useEffect } from "react";
+import {
+  Box,
+  Text,
+  Image,
+  VStack,
+  ScrollView,
+} from "@gluestack-ui/themed";
+
 import { Button } from "../../components";
+import { clearStorage, getData } from "../../utils";
+import FIREBASE from "../../config/FIREBASE";
 
 const Profile = ({ navigation }) => {
+  const [profile, setProfile] = useState(null);
+
+  const getUserData = () => {
+    getData("user").then((res) => {
+      const data = res;
+
+      if (data) {
+        console.log("isi data", data);
+        setProfile(data);
+      } else {
+        // navigation.replace("Login");
+      }
+    });
+  };
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener("focus", () => {
+      getUserData();
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [navigation]);
+
+  const onSubmit = (profile) => {
+    if (profile) {
+      FIREBASE.auth()
+        .signOut()
+        .then(() => {
+          // Sign-out successful
+          clearStorage();
+          navigation.replace("MainApp");
+        })
+        .catch((error) => {
+          // An error happened
+          alert(error);
+        });
+    } else {
+      navigation.replace("Login");
+    }
+  };
+
   return (
     <Box
       flex={1}
-      mx="$5"
-      mt="$20"
-      backgroundColor="$blueGray100"
       flexDirection="column"
+      backgroundColor="$blueGray100"
+      mt="$5"
+      mx="$5"
+      marginTop="$20"
     >
       <ScrollView>
-        {/* Bagian Foto & Nama */}
-        <VStack width="$full" mb="$10" backgroundColor="$blueGray100">
+        <VStack
+          backgroundColor="$blueGray100"
+          width="$full"
+          mb="$10"
+        >
           <Image
             source={require("../../assets/images/avatar.png")}
             size="2xl"
@@ -24,56 +80,57 @@ const Profile = ({ navigation }) => {
 
           <Text
             fontSize="$xl"
-            fontWeight="$bold"
             alignSelf="center"
             marginTop="$5"
+            fontWeight="$bold"
           >
-            Nama User
+            {profile?.nama}
           </Text>
         </VStack>
 
-        {/* Card Data Diri */}
         <Box
+          flexDirection="column"
           bgColor="$white"
-          p="$5"
-          borderRadius="$xl"
           shadowColor="$black"
           shadowOffset={{ width: 0, height: 2 }}
           shadowOpacity="$25"
           shadowRadius="$3.5"
           justifyContent="space-evenly"
+          p="$5"
+          borderRadius="$xl"
         >
-          <Text color="$black" fontWeight="$bold" fontSize="$xl">
+          <Text
+            color="$black"
+            fontWeight="$bold"
+            fontSize="$xl"
+          >
             Data Diri
           </Text>
 
-          {/* Email */}
           <Box mt="$5">
             <Text color="$black" fontSize="$sm">
               Email
             </Text>
             <Text color="$black" fontSize="$xl" mt="$2">
-              Lorem Ipsum
+              {profile?.email}
             </Text>
           </Box>
 
-          {/* Nomor Ponsel */}
           <Box mt="$5">
             <Text color="$black" fontSize="$sm">
               Nomor Ponsel
             </Text>
             <Text color="$black" fontSize="$xl" mt="$2">
-              Lorem Ipsum
+              {profile?.nohp}
             </Text>
           </Box>
         </Box>
 
-        {/* Tombol Logout / Login */}
         <Button
           type="text"
-          title="Login"
+          title={profile ? "Logout" : "Login"}
           padding="$3"
-          onPress={() => navigation.navigate("Login")}
+          onPress={() => onSubmit(profile)}
         />
       </ScrollView>
     </Box>

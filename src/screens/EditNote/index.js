@@ -8,127 +8,135 @@ import {
   Modal,
   ModalBackdrop,
   AlertText,
-  Fab,
-  FabLabel,
-  FabIcon,
-  ArrowLeftIcon,
-  ScrollView,
 } from "@gluestack-ui/themed";
-import { Alert as RNAlert } from "react-native";
+
 import { Button, Input, Pilihan } from "../../components";
+import { editNote, getNote } from "../../actions/AuthAction";
 import BackFAB from "../../components/kecil/back_fab";
-import { useNotes } from "../../context/NotesContext";
 
 const EditNote = ({ route, navigation }) => {
-  const { categories, userNotes, updateNote } = useNotes();
-  const { noteId } = route.params || {};
+  const [title, setTitle] = useState(route.params.judul);
+  const [content, setContent] = useState(route.params.isi);
+  const [category, setCategory] = useState(route.params.category);
+  const [status, setStatus] = useState(route.params.status);
+  const [noteId] = useState(route.params.noteId);
+  const [categoryUser, setCategoryUser] = useState([]);
+  const [showAlert, setShowAlert] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
 
-  // Find the note to edit
-  const noteToEdit = userNotes.find((note) => note.noteId === noteId);
+  const ubahStatus = (status) => {
+    setStatus(status);
+  };
 
-  const [title, setTitle] = useState(noteToEdit?.title || "");
-  const [content, setContent] = useState(noteToEdit?.content || "");
-  const [status, setStatus] = useState(noteToEdit?.status || "");
-  const [category, setCategory] = useState(noteToEdit?.category || "");
+  const toggleAlert = (message = "") => {
+    setShowAlert(!showAlert);
+    setAlertMessage(message);
+  };
 
-  const handleUpdate = () => {
-    if (!title.trim()) {
-      RNAlert.alert("Error", "Please enter a title");
-      return;
-    }
-    if (!content.trim()) {
-      RNAlert.alert("Error", "Please enter content");
-      return;
-    }
-    if (!status) {
-      RNAlert.alert("Error", "Please select a status");
-      return;
-    }
-    if (!category) {
-      RNAlert.alert("Error", "Please select a category");
-      return;
-    }
+  // Fetch category
+  useEffect(() => {
+    const fetchData = async () => {
+      const notes = await getNote();
+      const categories = notes.map((note) => note.category);
+      const uniqueCategories = [...new Set(categories)];
+      setCategoryUser(uniqueCategories);
+    };
 
-    // Update note
-    updateNote(noteId, { title, content, status, category });
-    
-    // Navigate back
-    navigation.goBack();
-    
-    RNAlert.alert("Success", "Task updated successfully!");
+    const unsubscribe = navigation.addListener("focus", fetchData);
+    return unsubscribe;
+  }, [navigation]);
+
+  // Edit Note
+  const onEditNote = async () => {
+    if (title && content && status && category) {
+      const data = { title, content, status, category };
+
+      try {
+        await editNote(noteId, data);
+        navigation.replace("MainApp");
+      } catch (error) {
+        toggleAlert(error.message);
+      }
+    } else {
+      toggleAlert("Data tidak lengkap");
+    }
   };
 
   return (
-    <Box flex={1} backgroundColor="$white">
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <Box pb={"$32"}>
-          <BackFAB />
+    <Box flex={1} backgroundColor="$white" justifyContent="center">
+      <BackFAB />
 
-          <Box
-            shadowColor="$black"
-            shadowOffset={{ width: 0, height: 2 }}
-            shadowOpacity={"$25"}
-            shadowRadius={"$3.5"}
-            elevation={"$5"}
-            backgroundColor="$white"
-            borderRadius={"$md"}
-            mt={"$20"}
-            mx={"$3"}
-            px={"$3"}
-            pt={"$2"}
-          >
-            <Heading size="2xl" color="$black">
-              Edit Your Task!
-            </Heading>
+      <Box
+        shadowColor="$black"
+        shadowOffset={{ width: 0, height: 2 }}
+        shadowOpacity="$25"
+        shadowRadius="$3.5"
+        elevation="$5"
+        backgroundColor="$white"
+        borderRadius="$md"
+        mt="$8"
+        mx="$3"
+        px="$3"
+        pt="$2"
+      >
+        <Heading size="2xl" color="$black">
+          Edit Your Task!
+        </Heading>
 
-            <Text size="sm" color="$black" my={"$1"}>
-              Having a mistake? An edit got you covered!
-            </Text>
+        <Text size="sm" color="$black" my="$1">
+          Having a mistake? An edit got you covered!
+        </Text>
 
-            <FormControl pb={"$4"}>
-              <Input
-                label={"Title"}
-                width={"$full"}
-                height={"$10"}
-                value={title}
-                onChangeText={(value) => setTitle(value)}
-              />
+        <FormControl>
+          <Input
+            label="Title"
+            width="$full"
+            height="$10"
+            value={title}
+            onChangeText={setTitle}
+          />
 
-              <Input
-                textarea={true}
-                label="Content"
-                width={"$full"}
-                height={"$32"}
-                value={content}
-                onChangeText={(value) => setContent(value)}
-              />
+          <Input
+            textarea
+            label="Content"
+            width="$full"
+            height="$32"
+            value={content}
+            onChangeText={setContent}
+          />
 
-              <Pilihan
-                label="Status"
-                datas={["Active", "Inactive"]}
-                selectedValue={status}
-                onValueChange={(value) => setStatus(value)}
-              />
+          <Pilihan
+            label="Status"
+            value={status}
+            selectedValue={status}
+            onValueChange={ubahStatus}
+          />
 
-              <Pilihan
-                label="Category"
-                datas={categories}
-                selectedValue={category}
-                onValueChange={(value) => setCategory(value)}
-              />
+          <Pilihan
+            label="Category"
+            selectedValue={category}
+            datas={categoryUser}
+            onValueChange={setCategory}
+          />
 
-              <Box mt={"$5"}>
-                <Button
-                  type="text"
-                  title="Update"
-                  padding={10}
-                  onPress={handleUpdate}
-                />
-              </Box>
-            </FormControl>
-          </Box>
-        </Box>
-      </ScrollView>
+          <Button
+            title="Update"
+            padding={10}
+            onPress={onEditNote}
+          />
+        </FormControl>
+      </Box>
+
+      {/* Alert Modal */}
+      {showAlert && (
+        <Modal isOpen={showAlert} onClose={toggleAlert}>
+          <ModalBackdrop />
+          <Alert mx="$4" action="error" variant="solid">
+            <AlertText fontWeight="$bold">Error!</AlertText>
+            <AlertText>{alertMessage}</AlertText>
+          </Alert>
+        </Modal>
+      )}
     </Box>
   );
 };

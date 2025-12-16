@@ -1,10 +1,10 @@
 import React from "react";
 import { Text, Pressable, Box, VStack, HStack, Heading } from "@gluestack-ui/themed";
-import { Alert } from "react-native";
 import { IconDelete, IconEdit } from "../../../assets";
 import { useNavigation } from "@react-navigation/native";
+import { deleteNote } from "../../../actions/AuthAction";
 
-const ListNote = ({ judul, isi, tanggal, status, category, noteId, deleteNote }) => {
+const ListNote = ({ judul, isi, tanggal, status, category, noteId }) => {
   const navigation = useNavigation();
 
   const handleEditClick = () => {
@@ -18,29 +18,8 @@ const ListNote = ({ judul, isi, tanggal, status, category, noteId, deleteNote })
   };
 
   const handleDeleteClick = () => {
-    if (deleteNote) {
-      Alert.alert(
-        "Delete Task",
-        "Are you sure you want to delete this task?",
-        [
-          {
-            text: "Cancel",
-            style: "cancel"
-          },
-          {
-            text: "Delete",
-            style: "destructive",
-            onPress: () => {
-              deleteNote(noteId);
-              Alert.alert("Success", "Task deleted successfully!");
-              navigation.replace("MainApp");
-            }
-          }
-        ]
-      );
-    } else {
-      console.error("deleteNote function is not provided.");
-    }
+    deleteNote(noteId);
+    navigation.replace("MainApp");
   };
 
   return (

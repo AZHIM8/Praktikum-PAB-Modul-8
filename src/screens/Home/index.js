@@ -1,25 +1,46 @@
 import React, { useState, useEffect } from "react";
 import { Box, FlatList } from "@gluestack-ui/themed";
 import { CategoryTab, ListNote } from "../../components";
-import { useNotes } from "../../context/NotesContext";
+import { getNote } from "../../actions/AuthAction";
 
 const Home = ({ navigation }) => {
-  const { userNotes, categories, deleteNote } = useNotes();
+  const [userNotes, setUserNotes] = useState([]);
+  const [category, setCategory] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const notes = await getNote();
+      const categories = notes.map((note) => note.category);
+      const uniqueCategories = Array.from(new Set(categories));
+
+      setUserNotes(notes);
+      setCategory(uniqueCategories);
+    };
+
+    const unsubscribe = navigation.addListener("focus", fetchData);
+
+    return () => {
+      unsubscribe();
+    };
+  }, [navigation]);
 
   const onCategoryPress = (selectedCategory) => {
     setSelectedCategory(selectedCategory);
   };
 
   const filteredNotes = selectedCategory
-    ? userNotes.filter((note) => note.category === selectedCategory)
+    ? userNotes.filter(
+        (note) => note.category === selectedCategory
+      )
     : userNotes;
 
   return (
-    <Box py="$3" px="$2" marginTop="$10" pb="$24">
-      {/* Category Tabs */}
+    <Box py="$3" px="$2" marginTop="$10">
       <FlatList
-        data={categories}
+        data={category}
+        horizontal
+        mb="$4"
         renderItem={({ item, index }) => (
           <CategoryTab
             key={index}
@@ -29,14 +50,11 @@ const Home = ({ navigation }) => {
             onPress={() => onCategoryPress(item)}
           />
         )}
-        horizontal={true}
-        mb={"$4"}
-        showsHorizontalScrollIndicator={false}
       />
 
-      {/* Notes List */}
       <FlatList
         data={filteredNotes}
+        keyExtractor={(item) => item.noteId}
         renderItem={({ item }) => (
           <ListNote
             key={item.noteId}
@@ -46,16 +64,11 @@ const Home = ({ navigation }) => {
             status={item.status}
             category={item.category}
             noteId={item.noteId}
-            deleteNote={deleteNote}
           />
         )}
-        keyExtractor={(item) => item.noteId}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 20 }}
       />
     </Box>
   );
 };
 
 export default Home;
-

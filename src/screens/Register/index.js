@@ -1,28 +1,70 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Box,
+  Alert,
   FormControl,
   Text,
+  Modal,
+  ModalBackdrop,
+  AlertText,
 } from "@gluestack-ui/themed";
+
 import { Input, Button } from "../../components";
+import { registerUser } from "../../actions/AuthAction";
 import BackFAB from "../../components/kecil/back_fab";
 
 const Register = ({ navigation }) => {
+  const [nama, setNama] = useState("");
+  const [email, setEmail] = useState("");
+  const [nohp, setNohp] = useState("");
+  const [password, setPassword] = useState("");
+  const [showAlert, setShowAlert] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+
+  const toggleAlert = (message) => {
+    setShowAlert(!showAlert);
+    setAlertMessage(message);
+  };
+
+  const onRegister = async () => {
+    if (nama && email && nohp && password) {
+      const data = {
+        nama,
+        email,
+        nohp,
+        status: "user",
+      };
+
+      console.log(data);
+
+      try {
+        await registerUser(data, password);
+        navigation.replace("MainApp");
+      } catch (error) {
+        console.log("Error", error.message);
+        toggleAlert(error.message);
+      }
+    } else {
+      console.log("Error", "Data tidak lengkap");
+      toggleAlert("Data tidak lengkap");
+    }
+  };
+
   return (
     <Box flex={1} backgroundColor="$blue400" justifyContent="center">
       <BackFAB />
 
       <Box
-        backgroundColor="$white"
-        borderRadius="$md"
-        marginTop="$10"
-        marginHorizontal="$6"
-        p="$5"
         shadowColor="$black"
         shadowOffset={{ width: 0, height: 2 }}
         shadowOpacity="$25"
         shadowRadius="$3.5"
         elevation="$5"
+        backgroundColor="$white"
+        borderRadius="$md"
+        marginTop="$10"
+        marginHorizontal="$6"
+        p="$5"
       >
         <Text size="3xl" color="$black" fontWeight="bold">
           Hello~
@@ -32,40 +74,38 @@ const Register = ({ navigation }) => {
           Sign up to continue!
         </Text>
 
-        {/* Form Register */}
         <FormControl>
           <Input
             label="Nama"
-            value={null}
-            onChangeText={() => {}}
+            value={nama}
             height="$10"
+            onChangeText={(nama) => setNama(nama)}
           />
 
           <Input
             label="Email"
-            value={null}
-            onChangeText={() => {}}
+            value={email}
             height="$10"
+            onChangeText={(email) => setEmail(email)}
           />
 
           <Input
             label="No. Handphone"
             keyboardType="phone-pad"
-            value={null}
-            onChangeText={() => {}}
+            value={nohp}
             height="$10"
+            onChangeText={(nohp) => setNohp(nohp)}
           />
 
           <Input
             label="Password"
             secureTextEntry
-            value={null}
-            onChangeText={() => {}}
+            value={password}
             height="$10"
+            onChangeText={(password) => setPassword(password)}
           />
         </FormControl>
 
-        {/* Tombol Register */}
         <Box flexDirection="column" my="$5">
           <Button
             title="Register"
@@ -73,10 +113,21 @@ const Register = ({ navigation }) => {
             icon="submit"
             padding="$3"
             fontSize="$md"
-            onPress={() => navigation.navigate("Login")}
+            onPress={onRegister}
           />
         </Box>
       </Box>
+
+      {/* Alert Error */}
+      {showAlert && (
+        <Modal isOpen={showAlert} onClose={() => toggleAlert()}>
+          <ModalBackdrop />
+          <Alert mx="$4" action="error" variant="solid">
+            <AlertText fontWeight="$bold">Error!</AlertText>
+            <AlertText>{alertMessage}</AlertText>
+          </Alert>
+        </Modal>
+      )}
     </Box>
   );
 };
